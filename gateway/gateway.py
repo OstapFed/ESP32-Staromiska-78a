@@ -121,7 +121,7 @@ def config_from_html(html, state):
         raise ValidationError('Локальна панель не містить повних налаштувань')
     return dict(state=state, heat=heat, water=water, light=light,
                 rain=dict(enabled=v['rainEn'] is True, hours=n('rainDelay', 0, 168)),
-                extra=fields.ids['ds18Enable'] is True, memo=fields.ids.get('memoText', ''), ssid=state.get('wifi_ssid', ''))
+                extra=fields.ids['ds18Enable'] is True, ssid=state.get('wifi_ssid', ''))
 
 
 def water_fields(configs):
@@ -298,8 +298,6 @@ class Device:
             self.request('/xiaomiSensors', p, True)
         elif op == 'extra.save':
             self.request('/extraTemp', dict(enabled=int(boolean(a.get('enabled')))))
-        elif op == 'memo.save':
-            self.request('/memoSave', dict(text=text(a.get('text'), 3000)), True)
         elif op == 'homekit.save':
             self.request('/homekitSave', dict(mode=number(a.get('mode'), 0, 2, True)), True)
             return {'restarting': True}

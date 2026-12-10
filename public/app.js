@@ -12,7 +12,7 @@ const locks=new ActionLocks();
 const transport=new GardenTransport();let state=null,config=null,activeGate=0,busy=false,configLoaded=false,installPrompt=null,waitingWorker=null,manuallyDisconnected=false;
 const secrets=new LocalSecrets(),secretScope=()=>transport.config?transport.config.url+'|'+transport.config.base:'demo';
 function rememberSecret(key,value){if(demo)return;try{secrets.set(secretScope(),key,value);}catch{toast('Браузер не дозволив зберегти пароль',true);}}
-let demo=new URLSearchParams(location.search).get('demo')==='1',demoReceived=0,history=[],logs=[];
+let demo=new URLSearchParams(location.search).get('demo')==='1',demoReceived=0,history=[];
 const fresh=()=>demo||transport.fresh,extended=()=>demo||(transport.gateway&&configLoaded&&fresh());
 const fmt=(v,suffix=' °C')=>typeof v==='number'&&Number.isFinite(v)?v.toFixed(1)+suffix:'—';
 const asTime=(hour,min)=>`${String(hour).padStart(2,'0')}:${String(min).padStart(2,'0')}`;
@@ -21,9 +21,7 @@ function applyPlatform(){const platform=currentPlatform();document.body.dataset.
 applyPlatform();matchMedia('(display-mode: standalone)').addEventListener?.('change',applyPlatform);
 
 function toast(text,error=false){$('toast').hidden=false;$('toast').textContent=text;$('toast').classList.toggle('error',error);clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').hidden=true,error?7000:4000);}
-function log(text){logs.unshift({time:new Date().toISOString(),text});logs=logs.slice(0,150);try{localStorage.setItem(LOG_KEY,JSON.stringify(logs));}catch{}renderLog();}
-function renderLog(){$('log').replaceChildren(...logs.map(row=>{const n=document.createElement('div');n.textContent=new Date(row.time).toLocaleString('uk-UA')+' · '+row.text;return n;}));}
-function nav(id,replace=false){if(!knownPages.has(id))id='home';qa('.page').forEach(n=>n.classList.toggle('active',n.id===id));qa('.phone-tabs [data-go]').forEach(n=>{const active=n.dataset.go===({manual:'heat',auto:'heat',vacation:'heat','gate-settings':'gates'}[id]||id);n.classList.toggle('is-current',active);if(active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});if(location.hash!=='#'+id){if(replace)historyReplace(id);else location.hash=id;}window.scrollTo({top:0,behavior:'instant'});if(['auto','vacation','sensors','lights','water','memo','settings'].includes(id))populateForms();}
+function nav(id,replace=false){if(!knownPages.has(id))id='home';qa('.page').forEach(n=>n.classList.toggle('active',n.id===id));qa('.phone-tabs [data-go]').forEach(n=>{const active=n.dataset.go===({manual:'heat',auto:'heat',vacation:'heat','gate-settings':'gates'}[id]||id);n.classList.toggle('is-current',active);if(active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});if(location.hash!=='#'+id){if(replace)historyReplace(id);else location.hash=id;}window.scrollTo({top:0,behavior:'instant'});if(['auto','vacation','sensors','lights','water','settings'].includes(id))populateForms();}
 function historyReplace(id){window.history.replaceState(null,'','#'+id);}
 qa('[data-go]').forEach(n=>n.addEventListener('click',ev=>{ev.preventDefault();nav(n.dataset.go);}));
 window.addEventListener('hashchange',()=>nav(location.hash.slice(1)||'home',true));
@@ -70,8 +68,8 @@ async function run(op,args={},label='Зміни',button){
  const key=actionResource(op,args);if(!locks.acquire(key))return;busy=locks.busy;button?.classList.add('is-pending');renderHealth();
  try{
   let result;if(demo){await new Promise(r=>setTimeout(r,350));result=applyDemo(state,config,op,args);acceptState(result.state);populateForms();}else{result=await transport.command(op,args);if(result?.state)acceptState(result.state);if(result?.config){config=result.config;configLoaded=true;populateForms();}}
-  log(label+' — підтверджено контролером'+(demo?' (демо)':''));toast(label+' — підтверджено');return result??true;
- }catch(err){toast(err.message,true);log(label+' — '+err.message);return false;}finally{locks.release(key);busy=locks.busy;button?.classList.remove('is-pending');renderHealth();}
+  toast(label+' — підтверджено');return result??true;
+ }catch(err){toast(err.message,true);return false;}finally{locks.release(key);busy=locks.busy;button?.classList.remove('is-pending');renderHealth();}
 }
 function confirmAction(title,text,needPin=false){return new Promise(resolve=>{const dialog=$('confirmDialog');setText('confirmTitle',title);setText('confirmText',text);$('pinLabel').hidden=!needPin;$('gatePin').value='';dialog.returnValue='cancel';dialog.addEventListener('close',()=>resolve(dialog.returnValue==='ok'?{pin:$('gatePin').value}:null),{once:true});dialog.showModal();});}
 function fillForm(id,values,force=false){const f=$(id);if(!force&&f.dataset.dirty==='1')return;for(const [key,value]of Object.entries(values||{})){const field=f.elements.namedItem(key);if(!field)continue;if(field.type==='checkbox')field.checked=!!value;else if(value!=null)field.value=String(value);}if(force)f.dataset.dirty='0';}
@@ -80,7 +78,7 @@ function populateForms(force=false){
  if(!state)return;
  fillForm('vacationForm',{vacTemp:state.vacation_temperature},force);fillForm('homekitForm',{mode:state.homekit_mode},force);
  if(!config)return;
- fillForm('autoForm',config.heat,force);fillForm('rainForm',config.rain,force);fillForm('extraForm',{enabled:config.extra},force);fillForm('memoForm',{text:config.memo},force);fillForm('wifiForm',{ssid:config.ssid,password:secrets.get(secretScope(),'wifi:'+config.ssid)},force);
+ fillForm('autoForm',config.heat,force);fillForm('rainForm',config.rain,force);fillForm('extraForm',{enabled:config.extra},force);fillForm('wifiForm',{ssid:config.ssid,password:secrets.get(secretScope(),'wifi:'+config.ssid)},force);
  const zone=Number($('scheduleZone').value),wc=config.water?.[zone];if(wc){fillForm('waterForm',wc,force);if(force||$('waterForm').dataset.dirty!=='1')days('waterDays',wc.days);}
  if(config.light){fillForm('lightForm',config.light,force);if(force||$('lightForm').dataset.dirty!=='1')days('lightDays',config.light.days);}
  if(force||$('sensorForm').dataset.dirty!=='1'){
@@ -119,7 +117,6 @@ bindSave('waterForm','water.save',()=>({zone:Number($('scheduleZone').value),con
 bindSave('lightForm','light.save',()=>({...formValues('lightForm'),days:checkedDays('lightDays')}),'Розклад освітлення');
 bindSave('rainForm','rain.save',()=>formValues('rainForm'),'Захист від дощу');
 bindSave('extraForm','extra.save',()=>formValues('extraForm'),'DS18B20');
-bindSave('memoForm','memo.save',()=>formValues('memoForm'),'Пам’ятка');
 bindSave('sensorForm','sensors.save',()=>{const v=formValues('sensorForm');return {source:Number(v.source),sensors:Array.from({length:4},(_,i)=>({enabled:!!v['en'+i],name:v['name'+i],mac:v['mac'+i]}))};},'Налаштування датчиків');
 for(const [id,op,label]of [['homekitForm','homekit.save','HomeKit'],['wifiForm','wifi.save','Wi-Fi']])$(id).addEventListener('submit',async ev=>{ev.preventDefault();if(!extended())return;if(!await confirmAction('Зберегти '+label+'?','Контролер перезапуститься. MQTT-з’єднання тимчасово зникне.'))return;const values=formValues(id),ok=await run(op,values,label+' збережено — очікуємо перезапуск');if(ok){if(id==='wifiForm'&&values.password)rememberSecret('wifi:'+values.ssid,values.password);$(id).dataset.dirty='0';}});
 $ ('wifiForm').elements.ssid.addEventListener('input',ev=>{$('wifiForm').elements.password.value=secrets.get(secretScope(),'wifi:'+ev.target.value);});
@@ -131,12 +128,10 @@ transport.addEventListener('health',renderHealth);
 transport.addEventListener('error',event=>{setText('connectionError',event.detail);toast(event.detail,true);});
 transport.addEventListener('reconnect',()=>setText('connectionError','Відновлюємо MQTT-з’єднання…'));
 let connectionCandidate=null;
-transport.addEventListener('connection',()=>{setText('connectionError','');if(connectionCandidate){try{const v=connectionCandidate;writeConnection(localStorage,v);}catch{toast('Браузер не дозволив зберегти підключення',true);}}log('З’єднання з MQTT-брокером встановлено');});
+transport.addEventListener('connection',()=>{setText('connectionError','');if(connectionCandidate){try{const v=connectionCandidate;writeConnection(localStorage,v);}catch{toast('Браузер не дозволив зберегти підключення',true);}}});
 $('connectionForm').addEventListener('submit',ev=>{ev.preventDefault();try{const values=validateConnection(formValues('connectionForm'));demo=false;$('demoBanner').hidden=true;manuallyDisconnected=false;connectionCandidate=values;try{writeConnection(localStorage,values);}catch{toast('Браузер не дозволив зберегти MQTT-підключення',true);}transport.connect(values);toast('Підключаємося до брокера…');}catch(err){setText('connectionError',err.message);}});
 $('disconnect').addEventListener('click',()=>{manuallyDisconnected=true;transport.disconnect();toast('Відключено. Автопідключення призупинене до наступного відкриття.');});
 $('forgetSettings').addEventListener('click',()=>{try{localStorage.removeItem(STORAGE);secrets.clear();$('password').value='';$('wifiForm').elements.password.value='';connectionCandidate=null;toast('Збережені паролі та PIN видалено з цього пристрою');}catch{toast('Не вдалося видалити дані браузера',true);}});
-$('clearLog').addEventListener('click',()=>{logs=[];localStorage.removeItem(LOG_KEY);renderLog();});
-$('exportLog').addEventListener('click',()=>{const link=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(logs,null,2)],{type:'application/json'}));link.href=url;link.download='garden-events.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 $('enterDemo').addEventListener('click',()=>{transport.disconnect();demo=true;startDemo();nav('home');});
 $('leaveDemo').addEventListener('click',()=>{demo=false;$('demoBanner').hidden=true;state=null;config=null;configLoaded=false;render();nav('settings');});
 function startDemo(){demo=true;state=demoState();config=demoConfig();configLoaded=true;$('demoBanner').hidden=false;acceptState(state);populateForms(true);}
@@ -159,8 +154,8 @@ $('connectionForm').addEventListener('change',()=>{
 });
 
 function tick(){const now=new Date(),opts={timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit'};setText('clock',now.toLocaleTimeString('uk-UA',opts));setText('headerClock',now.toLocaleTimeString('uk-UA',opts));setText('today',now.toLocaleDateString('uk-UA',{timeZone:'Europe/Kyiv',day:'numeric',month:'long',weekday:'short'}));renderHealth();}
-try{logs=JSON.parse(localStorage.getItem(LOG_KEY)||'[]').slice(0,150);const cached=localStorage.getItem(STATE_KEY);if(cached)state=parseDeviceState(cached);}catch{}
-renderLog();nav(location.hash.slice(1)||'home',true);
+try{localStorage.removeItem(LOG_KEY);localStorage.removeItem('staromiska78a.pwa.log.v21');const cached=localStorage.getItem(STATE_KEY);if(cached)state=parseDeviceState(cached);}catch{}
+nav(location.hash.slice(1)||'home',true);
 if(demo)startDemo();else{
  autoConnect();if(!transport.client)nav('settings');
  render();

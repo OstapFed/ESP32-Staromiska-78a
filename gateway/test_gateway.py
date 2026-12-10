@@ -21,7 +21,7 @@ def fixture():
         field(k, v)
     rows.extend(['<input type="checkbox" name="l0en" checked>', '<input type="checkbox" name="l0d6" checked>',
                  '<input type="checkbox" name="rainEn" checked>', '<input type="checkbox" id="ds18Enable">',
-                 '<input type="password" name="password" value="private">', '<textarea id="memoText">Тест &amp; сад</textarea>'])
+                 '<input type="password" name="password" value="private">'])
     return ''.join(rows)
 
 
@@ -62,7 +62,7 @@ class GatewayTests(unittest.TestCase):
     def test_full_config_decodes_without_secrets(self):
         c = self.device.config()
         self.assertEqual(c['heat']['dayTime'], '06:30')
-        self.assertEqual(c['memo'], 'Тест & сад')
+        self.assertNotIn('memo', c)
         self.assertNotIn('private', json.dumps(c))
         self.assertFalse(c['water'][2]['enabled'])
         self.assertTrue(c['rain']['enabled'])
