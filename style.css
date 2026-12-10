@@ -4,3 +4,28 @@
 
 /* Saved connection settings */
 .saved-settings{margin-top:22px}.saved-settings>button{width:100%;min-height:52px}.saved-settings .note:empty{display:none}.saved-settings .note{margin:10px 0}.saved-settings #forgetSettings{font-size:12px;min-height:42px;padding:10px}.connection-actions{display:grid;grid-template-columns:1fr 1fr}.connection-actions button{min-width:0;padding-inline:10px}@media(max-width:480px){.connection-actions{grid-template-columns:1fr}}
+/* V22.3: схема підключення GPIO */
+.pinBoardWrap{background:radial-gradient(120% 80% at 50% 0%,rgba(23,196,94,.10),transparent 60%),var(--surface2,rgba(255,255,255,.04));border:1px solid var(--line);border-radius:20px;padding:10px 6px;margin:10px 0}
+#pinSvg{display:block;width:100%;height:auto;max-width:640px;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+#pinSvg .lbl{font-size:12.5px;font-weight:700;fill:var(--text)}
+#pinSvg .sub{font-size:10px;fill:var(--muted)}
+#pinSvg .pn{font-size:9.5px;font-weight:800;fill:#d9e8de}
+#pinSvg .rp{font-size:10px;fill:var(--muted)}
+#pinSvg .free{fill:var(--green,var(--accent));font-weight:700}
+#pinSvg .wire{fill:none;stroke-width:2.2;stroke-linecap:round}
+#pinSvg .dot{transition:fill .3s}
+#pinSvg .on .dot{filter:drop-shadow(0 0 4px currentColor)}
+.pinLive{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 2px}
+.pinChip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--surface2,rgba(255,255,255,.04));border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--text)}
+.pinChip i{width:9px;height:9px;border-radius:50%;background:#5d6b63;display:inline-block}
+.pinChip.on i{background:#17c45e;box-shadow:0 0 8px #17c45e}
+.pinLegend{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;font-size:12px;color:var(--muted);margin:4px 0 12px}
+.pinLegend span{display:inline-flex;align-items:center;gap:6px}
+.pinLegend b{width:12px;height:12px;border-radius:4px;display:inline-block}
+.pinGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pinCard{padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface2,rgba(255,255,255,.04))}
+.pinCardT{font-weight:900;margin-bottom:6px}
+.pinCardB{font-size:13px;line-height:1.6;color:var(--muted)}
+.pinCardB b{color:var(--text)}
+@media(max-width:650px){.pinGrid{grid-template-columns:1fr}}
+.pinTitle{margin:16px 0 6px;font-size:17px}

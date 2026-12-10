@@ -1,4 +1,4 @@
-export const VERSION='22.2.0';
+export const VERSION='22.3.0';
 export const FRESH_MS=45000;
 export const HEAT_BUTTONS=['stop','manual-on','manual-off','auto-on','auto-off','vacation-on','vacation-off'];
 export const modeName=s=>s?.vacation?'Відпустка':({0:'Зупинено',1:'Ручний',2:'Авто'}[s?.boiler_mode]??'Немає даних');

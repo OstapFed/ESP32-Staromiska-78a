@@ -1,7 +1,7 @@
 <!doctype html><html lang="uk"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#078635">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<title>Староміська 78а · Пульт V22.2</title><meta name="description" content="Опалення, ворота, полив та освітлення Garden_U V36.1">
+<title>Староміська 78а · Пульт V22.3</title><meta name="description" content="Опалення, ворота, полив та освітлення Garden_U V36.1">
 <link rel="icon" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="78а"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="upgrade.css"><link rel="stylesheet" href="iphone.css">
@@ -47,9 +47,17 @@
 <div class="panel"><h3>📶 Wi-Fi контролера</h3><form id="wifiForm" data-gateway-form><label>Назва домашньої мережі<input name="ssid" maxlength="32" required></label><label>Пароль мережі<input name="password" type="password" autocomplete="new-password" placeholder="Новий пароль" maxlength="64"></label><p class="note">Після збереження ESP32 перезапуститься. Якщо IP зміниться, оновіть ESP_URL у шлюзі.</p><button type="submit" data-extended>💾 Зберегти й перезапустити ESP32</button></form></div>
 <div class="panel"><h3>Додаток на телефоні</h3><button id="installApp" class="secondary full">Встановити PWA</button><p id="installHint" class="note">iPhone: Safari → Поділитися → На початковий екран. Залиште ввімкненим «Відкрити як вебпрограму», якщо цей перемикач є. Android: меню браузера → Встановити додаток.</p><button id="enterDemo" class="secondary full">Переглянути демонстрацію</button></div>
 </section>
-<section id="info" class="page"><div class="page-title"><button class="back" data-go="home" aria-label="Назад">‹</button><h2>ⓘ Інформація</h2></div><div class="panel"><div id="deviceDetails" class="details"></div><p class="note">Сумісність: Garden_U V36.1–V37.1 / ESP32-S3 N16R8 (миттєвий стан після підключення — з V36.8). Вебпульт V22.2 продовжує інтерфейс V21.</p><details><summary>Підключення GPIO</summary><p class="note">Полив: 4–7 · Дощ: 8 · Світло: 9 · Реле воріт: 10/11 · Котел: 12 · DS18B20: 14 · Геркони заїзду: 15/16 · Геркони гаража: 17/18. Геркони замикаються на GND.</p></details></div></section>
+<section id="info" class="page"><div class="page-title"><button class="back" data-go="home" aria-label="Назад">‹</button><h2>ⓘ Інформація</h2></div><div class="panel"><div id="deviceDetails" class="details"></div><p class="note">Сумісність: Garden_U V36.1–V37.2 / ESP32-S3 N16R8 (миттєвий стан після підключення — з V36.8). Вебпульт V22.3 продовжує інтерфейс V21.</p><h3 class="pinTitle">🔌 Підключення ESP32-S3</h3><div class="pinLive" id="pinLive"></div>
+<div class="pinBoardWrap"><svg id="pinSvg" viewBox="0 0 560 668" role="img" aria-label="Схема підключення GPIO ESP32-S3"></svg></div>
+<div class="pinLegend" id="pinLegend"></div>
+<div class="pinGrid">
+<div class="pinCard"><div class="pinCardT">⚡ Реле (вихід, активний LOW)</div><div class="pinCardB">Полив 1–4: <b>GPIO 4, 5, 6, 7</b><br>Світло: <b>GPIO 9</b><br>Ворота заїзд / гараж: <b>GPIO 10 / 11</b> (імпульс)<br>Котел: <b>GPIO 12</b><br>Трансформатор 24V (220V): <b>GPIO 13</b> — сам вмикається разом із зонами</div></div>
+<div class="pinCard"><div class="pinCardT">🧲 Входи (INPUT_PULLUP)</div><div class="pinCardB">Датчик дощу: <b>GPIO 8</b> (LOW = дощ)<br>Геркони заїзду: <b>GPIO 15</b> відкрито / <b>16</b> закрито<br>Геркони гаража: <b>GPIO 17</b> відкрито / <b>18</b> закрито<br>Контакт замикається на <b>GND</b></div></div>
+<div class="pinCard"><div class="pinCardT">🌡️ Датчики</div><div class="pinCardB">DS18B20: <b>GPIO 14</b> (1-Wire, резистор 4,7 кОм на 3V3)<br>Xiaomi MJWSD05MMC: <b>Bluetooth</b>, без дротів<br>Погода: інтернет (Open-Meteo)</div></div>
+<div class="pinCard"><div class="pinCardT">🔌 Живлення та вільні піни</div><div class="pinCardB">Блок реле: <b>5V</b> + <b>GND</b><br>Датчики: <b>3V3</b> + <b>GND</b><br>Вільні для розширення: <b>1, 2, 21, 39, 40, 41, 42, 47</b><br>Не чіпати: 0, 3, 45, 46 (strapping), 19/20 (USB), 35–37 (PSRAM)</div></div>
+</div></div></section>
 <div class="statusbar"><span id="connection" class="pill">MQTT не підключено</span><span id="lastSeen">Очікування даних</span></div><div id="stale" class="warning">Немає свіжих даних. Керування вимкнено.<button class="inline-link" data-go="settings">Підключення ↗</button></div>
-<footer><span>Староміська 78а</span><span>Вебпульт V22.2 · Garden_U V37.1</span></footer>
+<footer><span>Староміська 78а</span><span>Вебпульт V22.3 · Garden_U V37.2</span></footer>
 </main>
 <nav class="phone-tabs" aria-label="Основна навігація додатка">
 <button data-go="home"><span aria-hidden="true">⌂</span>Головна</button>

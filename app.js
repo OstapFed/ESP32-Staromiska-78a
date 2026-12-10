@@ -5,6 +5,7 @@ import {LocalSecrets} from './lib/secrets.js';
 import {GardenTransport} from './lib/transport.js';
 import {HEAT_BUTTONS,escapeHTML as e,halfDegree,modeName,validateConnection,gateDescription,parseDeviceState} from './lib/protocol.js';
 import {demoState,demoConfig,applyDemo} from './lib/demo.js';
+import {paintPinout} from './lib/pinout.js';
 
 const $=id=>document.getElementById(id),qa=(s,r=document)=>[...r.querySelectorAll(s)];
 const STORAGE='staromiska78a.connection.v1',LOG_KEY='staromiska78a.pwa.log.v22',STATE_KEY='staromiska78a.pwa.state.v22';
@@ -31,7 +32,7 @@ function acceptState(next,freshMessage=true){
  try{if(!demo)localStorage.setItem(STATE_KEY,JSON.stringify(next));}catch{}render();
 }
 function render(){
- const s=state||{};setText('temperature',fmt(s.temperature));setText('outdoor',fmt(s.outdoor_temperature));setText('roomTemp',fmt(s.temperature));setText('manualRoom',fmt(s.temperature));setText('manualTarget',fmt(s.manual_setpoint));setText('activeTarget',fmt(s.boiler_setpoint));
+ const s=state||{};try{paintPinout(state);}catch{}setText('temperature',fmt(s.temperature));setText('outdoor',fmt(s.outdoor_temperature));setText('roomTemp',fmt(s.temperature));setText('manualRoom',fmt(s.temperature));setText('manualTarget',fmt(s.manual_setpoint));setText('activeTarget',fmt(s.boiler_setpoint));
  setText('boilerState',s.boiler_on?'Працює':s.boiler_on===false?'Вимкнено':'—');setText('manualBoiler',$('boilerState').textContent);setText('boilerMode',modeName(state));setText('homeMode',modeName(state));setText('homeTarget',fmt(s.boiler_setpoint));setText('homeWifi',s.wifi_ssid||'Немає мережі');
  setText('manualNote',!extended()&&s.vacation?'Під час «Відпустки» ручна уставка змінюється через шлюз. Режим не перемикається.':'Крок 0,5 °C. Зміна температури не перемикає режим.');
  qa('[data-heat]').forEach(n=>{n.classList.toggle('is-selected',HEAT_BUTTONS.indexOf(n.dataset.heat)===s.heating_selected_command);n.setAttribute('aria-pressed',String(HEAT_BUTTONS.indexOf(n.dataset.heat)===s.heating_selected_command));});
